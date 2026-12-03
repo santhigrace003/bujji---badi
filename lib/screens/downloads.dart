@@ -111,11 +111,60 @@ class _DownloadsPageState extends State<DownloadsPage> {
 
   Widget _list(List<String> keys) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 2, 14, 24),
+      padding: const EdgeInsets.only(top: 2, bottom: 24),
       children: [
-        for (var n = 0; n < keys.length; n++) _row(keys, n),
+        Grid3(children: [
+          for (var n = 0; n < keys.length; n++) _tile(keys, n),
+        ]),
+        const Padding(
+          padding: EdgeInsets.only(top: 14),
+          child: Center(child: Text('తీసేయాలంటే బాక్సుని కాసేపు నొక్కి పట్టండి', style: TextStyle(color: C.dim, fontSize: 11.5))),
+        ),
       ],
     );
+  }
+
+  Widget _tile(List<String> keys, int n) {
+    final (s, i, _) = _where[keys[n]]!;
+    final it = s.items[i];
+    return GestureDetector(
+      onLongPress: () => _askRemove(it),
+      child: Tile(
+        itemKey: it.key,
+        title: it.title,
+        color: it.color,
+        emoji: it.emoji,
+        glyph: it.glyph,
+        tag: '✓ Offline',
+        onTap: () => _open(keys, n),
+      ),
+    );
+  }
+
+  Future<void> _askRemove(Item it) async {
+    final rm = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: C.card,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 10),
+          Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+          ListTile(
+            leading: SizedBox(width: 34, height: 48, child: ThumbBox(itemKey: it.key, color: it.color, emoji: it.emoji, glyph: it.glyph, emojiSize: 16, radius: 5)),
+            title: Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.text, fontWeight: FontWeight.w600)),
+            subtitle: const Text('Offline లో ఉంది', style: TextStyle(color: Color(0xFF3FD48F), fontSize: 12.5)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline_rounded, color: C.red),
+            title: const Text('Downloads నుంచి తీసేయండి', style: TextStyle(color: C.text)),
+            onTap: () => Navigator.pop(c, true),
+          ),
+          const SizedBox(height: 6),
+        ]),
+      ),
+    );
+    if (rm == true) Store.I.removeDownload(it.key);
   }
 
   void _open(List<String> keys, int n) {
@@ -126,62 +175,5 @@ class _DownloadsPageState extends State<DownloadsPage> {
       final items = [for (final k in keys) _where[k]!.$1.items[_where[k]!.$2]];
       Navigator.push(context, slideRoute(ReelsViewer(title: 'Downloads', items: items, start: n)));
     }
-  }
-
-  Widget _row(List<String> keys, int n) {
-    final (s, i, audio) = _where[keys[n]]!;
-    final it = s.items[i];
-    return Dismissible(
-      key: ValueKey(it.key),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        decoration: BoxDecoration(color: const Color(0x33E53935), borderRadius: BorderRadius.circular(14)),
-        child: const Icon(Icons.delete_outline_rounded, color: C.red),
-      ),
-      onDismissed: (_) => Store.I.removeDownload(it.key),
-      child: Pressable(
-        onTap: () => _open(keys, n),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white10)),
-          child: Row(children: [
-            SizedBox(
-              width: audio ? 58 : 50,
-              height: audio ? 58 : 70,
-              child: ThumbBox(itemKey: it.key, color: it.color, emoji: it.emoji, glyph: it.glyph, emojiSize: 24, radius: 8),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.text, fontSize: 15, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.sub, fontSize: 12.5)),
-                const SizedBox(height: 5),
-                const Row(children: [
-                  Icon(Icons.download_done_rounded, size: 14, color: Color(0xFF3FD48F)),
-                  SizedBox(width: 4),
-                  Text('Offline', style: TextStyle(color: Color(0xFF3FD48F), fontSize: 11.5, fontWeight: FontWeight.w600)),
-                ]),
-              ]),
-            ),
-            Container(
-              width: 38,
-              height: 38,
-              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: Icon(audio ? Icons.music_note_rounded : Icons.play_arrow_rounded, color: C.bg, size: 22),
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline_rounded, color: C.sub, size: 20),
-              onPressed: () => Store.I.removeDownload(it.key),
-              tooltip: 'తీసేయండి',
-            ),
-          ]),
-        ),
-      ),
-    );
   }
 }
