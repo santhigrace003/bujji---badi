@@ -89,12 +89,7 @@ class BottomBar extends StatelessWidget {
   final int current;
   const BottomBar({super.key, this.current = -1});
 
-  static const _items = [
-    [Icons.home_rounded, Icons.home_outlined, 'Home'],
-    [Icons.smart_display_rounded, Icons.smart_display_outlined, 'Reels'],
-    [Icons.grid_view_rounded, Icons.grid_view_outlined, 'Category'],
-    [Icons.person_rounded, Icons.person_outline_rounded, 'Profile'],
-  ];
+  static const _items = ['Home', 'Reels', 'Category', 'Profile'];
 
   @override
   Widget build(BuildContext context) {
@@ -119,14 +114,13 @@ class BottomBar extends StatelessWidget {
                         color: i == current ? const Color(0x296E96EB) : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Icon(
-                        (i == current ? _items[i][0] : _items[i][1]) as IconData,
-                        size: 24,
-                        color: i == current ? const Color(0xFFCFE0FF) : const Color(0xFF8C96AA),
+                      child: CustomPaint(
+                        size: const Size(24, 24),
+                        painter: NavIconPainter(i, i == current ? const Color(0xFFCFE0FF) : const Color(0xFF8C96AA)),
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(_items[i][2] as String,
+                    Text(_items[i],
                         style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w400, color: i == current ? Colors.white : const Color(0xFF8C96AA))),
                   ]),
                 ),
@@ -136,4 +130,62 @@ class BottomBar extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// పాత యాప్‌లోని Navigation icons (అదే ఆకారాలు)
+class NavIconPainter extends CustomPainter {
+  final int kind;
+  final Color color;
+  NavIconPainter(this.kind, this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final fill = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    switch (kind) {
+      case 0: // Home
+        canvas.drawPath(Path()
+          ..moveTo(3, 10)
+          ..lineTo(12, 4)
+          ..lineTo(21, 10)
+          ..lineTo(21, 20)
+          ..lineTo(3, 20)
+          ..close(), fill);
+        break;
+      case 1: // Reels
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(3, 3, 18, 18), const Radius.circular(5)), stroke);
+        canvas.drawLine(const Offset(3, 8.5), const Offset(21, 8.5), stroke);
+        canvas.drawLine(const Offset(8.5, 3), const Offset(11, 8.5), stroke);
+        canvas.drawLine(const Offset(14, 3), const Offset(16.5, 8.5), stroke);
+        canvas.drawPath(Path()
+          ..moveTo(10.2, 11.6)
+          ..lineTo(10.2, 16.9)
+          ..lineTo(14.8, 14.25)
+          ..close(), fill);
+        break;
+      case 2: // Category
+        for (final o in const [Offset(3, 3), Offset(14, 3), Offset(3, 14), Offset(14, 14)]) {
+          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(o.dx, o.dy, 7, 7), const Radius.circular(2)), stroke);
+        }
+        break;
+      default: // Profile
+        canvas.drawCircle(const Offset(12, 8), 4, stroke);
+        canvas.drawPath(Path()
+          ..moveTo(4, 21)
+          ..cubicTo(5.5, 17, 8.5, 15, 12, 15)
+          ..cubicTo(15.5, 15, 18.5, 17, 20, 21), stroke);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant NavIconPainter old) => old.color != color || old.kind != kind;
 }
