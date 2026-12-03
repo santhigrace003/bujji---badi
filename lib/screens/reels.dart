@@ -54,7 +54,7 @@ class ReelsViewer extends StatelessWidget {
           left: 4,
           right: 14,
           child: Row(children: [
-            IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20), onPressed: () => Navigator.maybePop(context)),
+            IconButton(icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 23), onPressed: () => Navigator.maybePop(context)),
             Expanded(
               child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600, shadows: [Shadow(color: Colors.black54, blurRadius: 8)])),
             ),

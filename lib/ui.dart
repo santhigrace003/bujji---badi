@@ -269,11 +269,11 @@ class PageHead extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       titleSpacing: back ? 0 : 14,
       leading: back
-          ? IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19, color: C.text), onPressed: () => Navigator.maybePop(context))
+          ? IconButton(icon: const Icon(Icons.arrow_back_rounded, size: 23, color: C.text), onPressed: () => Navigator.maybePop(context))
           : null,
-      title: Text(title, style: const TextStyle(color: C.text, fontSize: 18, fontWeight: FontWeight.w600)),
+      toolbarHeight: 58,
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.text, fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: .1)),
       actions: actions,
-      bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1, thickness: 1, color: C.line)),
     );
   }
 }

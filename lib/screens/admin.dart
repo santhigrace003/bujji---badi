@@ -20,7 +20,7 @@ class AdminPage extends StatelessWidget {
           backgroundColor: C.bg,
           surfaceTintColor: Colors.transparent,
           titleSpacing: 0,
-          leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19), onPressed: () => Navigator.maybePop(context)),
+          leading: IconButton(icon: const Icon(Icons.arrow_back_rounded, size: 23), onPressed: () => Navigator.maybePop(context)),
           title: const Text('Admin Panel', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           bottom: const TabBar(
             indicatorColor: C.blue,
