@@ -46,7 +46,7 @@ Future<String?> _pickImage(int maxW) async {
 }
 
 Future<String?> _pickFile(FileType type) async {
-  final r = await FilePicker.platform.pickFiles(type: type);
+  final r = await FilePicker.pickFiles(type: type);
   final p = r?.files.single.path;
   if (p == null) return null;
   return Store.I.keepFile(p);
