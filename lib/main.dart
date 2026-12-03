@@ -118,10 +118,6 @@ class BottomBar extends StatelessWidget {
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeOut,
                       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: i == current ? const Color(0x296E96EB) : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
                       child: i == 0
                           // Home: ఇంతకుముందు ఉన్న icon
                           ? Icon(i == current ? Icons.home_rounded : Icons.home_outlined,
