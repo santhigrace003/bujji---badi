@@ -81,7 +81,7 @@ class _StarGlow extends CustomPainter {
 }
 
 /// Admin లో పెట్టిన బొమ్మ ఉంటే అది, లేకపోతే రంగుల బొమ్మ
-class Thumb extends StatelessWidget {
+class ThumbBox extends StatelessWidget {
   final String itemKey;
   final String color;
   final String emoji;
@@ -89,7 +89,7 @@ class Thumb extends StatelessWidget {
   final double emojiSize;
   final double radius;
   final Widget? overlay;
-  const Thumb({super.key, required this.itemKey, required this.color, this.emoji = '', this.glyph = '', this.emojiSize = 44, this.radius = kRadius, this.overlay});
+  const ThumbBox({super.key, required this.itemKey, required this.color, this.emoji = '', this.glyph = '', this.emojiSize = 44, this.radius = kRadius, this.overlay});
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +156,7 @@ class Tile extends StatelessWidget {
       onTap: onTap,
       child: AspectRatio(
         aspectRatio: aspect,
-        child: Thumb(
+        child: ThumbBox(
           itemKey: itemKey,
           color: color,
           emoji: emoji,

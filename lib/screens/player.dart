@@ -140,7 +140,7 @@ class _PlayerPageState extends State<PlayerPage> {
                     ),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 300),
-                      child: Thumb(key: ValueKey(_cur.key), itemKey: _cur.key, color: _cur.color, emoji: _cur.emoji, glyph: _cur.glyph, emojiSize: 80),
+                      child: ThumbBox(key: ValueKey(_cur.key), itemKey: _cur.key, color: _cur.color, emoji: _cur.emoji, glyph: _cur.glyph, emojiSize: 80),
                     ),
                   ),
                 ),

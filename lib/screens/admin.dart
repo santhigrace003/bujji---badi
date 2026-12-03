@@ -141,7 +141,7 @@ class _Thumbs extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(12)),
                 child: ExpansionTile(
-                  leading: SizedBox(width: 34, height: 48, child: Thumb(itemKey: s.key, color: s.color, emoji: s.emoji, emojiSize: 18, radius: 5)),
+                  leading: SizedBox(width: 34, height: 48, child: ThumbBox(itemKey: s.key, color: s.color, emoji: s.emoji, emojiSize: 18, radius: 5)),
                   title: Text(s.name, style: const TextStyle(color: C.text, fontSize: 14.5)),
                   subtitle: Text('${s.items.length} బాక్సులు', style: const TextStyle(color: C.sub, fontSize: 11.5)),
                   children: [
@@ -165,7 +165,7 @@ class _ThumbRow extends StatelessWidget {
     final has = Store.I.thumb(itemKey) != null;
     return ListTile(
       dense: true,
-      leading: SizedBox(width: 30, height: 42, child: Thumb(itemKey: itemKey, color: color, emoji: emoji, glyph: glyph, emojiSize: 16, radius: 4)),
+      leading: SizedBox(width: 30, height: 42, child: ThumbBox(itemKey: itemKey, color: color, emoji: emoji, glyph: glyph, emojiSize: 16, radius: 4)),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.text, fontSize: 13.5)),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (has)

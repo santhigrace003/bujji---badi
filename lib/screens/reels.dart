@@ -176,7 +176,7 @@ class _ReelPageState extends State<ReelPage> {
         if (v != null && v.value.isInitialized)
           FittedBox(fit: BoxFit.cover, child: SizedBox(width: v.value.size.width, height: v.value.size.height, child: VideoPlayer(v)))
         else
-          Thumb(itemKey: it.key, color: it.color, emoji: it.emoji, glyph: it.glyph, emojiSize: 130, radius: 0),
+          ThumbBox(itemKey: it.key, color: it.color, emoji: it.emoji, glyph: it.glyph, emojiSize: 130, radius: 0),
         if (_locked) Container(color: Colors.black.withOpacity(.45)),
         // కింద నీడ
         const Positioned(
