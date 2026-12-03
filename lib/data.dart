@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:cross_file/cross_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -305,6 +306,15 @@ class Store extends ChangeNotifier {
     final ext = src.contains('.') ? src.substring(src.lastIndexOf('.')) : '';
     final dst = '${dir.path}/bb_${DateTime.now().microsecondsSinceEpoch}$ext';
     await File(src).copy(dst);
+    return dst;
+  }
+
+  Future<String> keepXFile(XFile x) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final n = x.name;
+    final ext = n.contains('.') ? n.substring(n.lastIndexOf('.')) : '';
+    final dst = '${dir.path}/bb_${DateTime.now().microsecondsSinceEpoch}$ext';
+    await x.saveTo(dst);
     return dst;
   }
 }

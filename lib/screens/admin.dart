@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -45,11 +45,15 @@ Future<String?> _pickImage(int maxW) async {
   return Store.I.keepFile(x.path);
 }
 
-Future<String?> _pickFile(FileType type) async {
-  final r = await FilePicker.pickFiles(type: type);
-  final p = r?.files.single.path;
-  if (p == null) return null;
-  return Store.I.keepFile(p);
+enum Kind { audio, video }
+
+Future<String?> _pickFile(Kind kind) async {
+  final group = kind == Kind.audio
+      ? const XTypeGroup(label: 'audio', mimeTypes: ['audio/*'], extensions: ['mp3', 'm4a', 'aac', 'wav', 'ogg'])
+      : const XTypeGroup(label: 'video', mimeTypes: ['video/*'], extensions: ['mp4', 'mkv', 'webm', '3gp', 'mov']);
+  final XFile? x = await openFile(acceptedTypeGroups: [group]);
+  if (x == null) return null;
+  return Store.I.keepXFile(x);
 }
 
 class _Banners extends StatelessWidget {
@@ -193,16 +197,16 @@ class _Files extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       children: [
         const _Hint('పాటలకు MP3, మిగతా వాటికి వీడియో (MP4) జోడించండి. ఫైల్ ఫోన్‌లోనే సేవ్ అవుతుంది.'),
-        _group(context, 'MP3 పాటలు', Catalog.audio, FileType.audio),
-        _group(context, 'Entertainment వీడియోలు', Catalog.videos, FileType.video),
-        _group(context, 'Pre Primary 1 వీడియోలు', Catalog.pp1, FileType.video),
-        _group(context, 'Pre Primary 2 వీడియోలు', Catalog.pp2, FileType.video),
-        _group(context, 'Story World వీడియోలు', Catalog.stories, FileType.video),
+        _group(context, 'MP3 పాటలు', Catalog.audio, Kind.audio),
+        _group(context, 'Entertainment వీడియోలు', Catalog.videos, Kind.video),
+        _group(context, 'Pre Primary 1 వీడియోలు', Catalog.pp1, Kind.video),
+        _group(context, 'Pre Primary 2 వీడియోలు', Catalog.pp2, Kind.video),
+        _group(context, 'Story World వీడియోలు', Catalog.stories, Kind.video),
       ],
     );
   }
 
-  Widget _group(BuildContext context, String title, List<Section> list, FileType type) {
+  Widget _group(BuildContext context, String title, List<Section> list, Kind type) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(padding: const EdgeInsets.fromLTRB(2, 14, 2, 8), child: Text(title, style: const TextStyle(color: C.text, fontSize: 16, fontWeight: FontWeight.w700))),
       for (final s in list)
@@ -220,7 +224,7 @@ class _Files extends StatelessWidget {
                   ListTile(
                     dense: true,
                     leading: Icon(
-                      Store.I.media(it.key) != null ? Icons.check_circle_rounded : (type == FileType.audio ? Icons.music_note_outlined : Icons.movie_outlined),
+                      Store.I.media(it.key) != null ? Icons.check_circle_rounded : (type == Kind.audio ? Icons.music_note_outlined : Icons.movie_outlined),
                       color: Store.I.media(it.key) != null ? const Color(0xFF3FD48F) : C.sub,
                     ),
                     title: Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.text, fontSize: 13.5)),
