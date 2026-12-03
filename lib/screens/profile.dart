@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../data.dart';
 import '../ui.dart';
 import 'admin.dart';
+import 'downloads.dart';
 import 'premium.dart';
 
 class ProfileTab extends StatelessWidget {
@@ -97,7 +98,7 @@ class ProfileTab extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _item(context, '👑', 'Get Premium', 'PP2 పాఠాలు అన్నీ తెరుచుకుంటాయి', const [C.blue, Color(0xFF1E3F9E)], () => Navigator.push(context, slideRoute(const PremiumPage()))),
-              _item(context, '📥', 'Downloads', 'ఆఫ్‌లైన్ పాటలు, వీడియోలు', null, () => toast(context, 'డౌన్‌లోడ్స్ ఇక్కడ కనిపిస్తాయి')),
+              _item(context, '📥', 'Downloads', '${Store.I.downloads.where(Store.I.downloaded).length} ఆఫ్‌లైన్ పాటలు, వీడియోలు', null, () => Navigator.push(context, slideRoute(const DownloadsPage()))),
               _item(context, '⚙️', 'Admin Panel', 'బ్యానర్లు, బొమ్మలు, ఫైల్స్', null, () => Navigator.push(context, slideRoute(const AdminPage()))),
             ],
           );
