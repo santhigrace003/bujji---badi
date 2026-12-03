@@ -294,13 +294,13 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: te ? 19 : 20,
-                      fontWeight: te ? FontWeight.w600 : FontWeight.w700,
-                      height: te ? 1.35 : 1.2,
+                      fontWeight: te ? FontWeight.w500 : FontWeight.w600,
+                      height: te ? 1.2 : 1.15,
                       letterSpacing: te ? 0 : -.3,
                       shadows: const [Shadow(color: Colors.black54, blurRadius: 12, offset: Offset(0, 2))],
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 1),
                   Text(_subOf(cur), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB8C0CE), fontSize: 12, fontWeight: FontWeight.w400)),
                 ],
               ),
@@ -327,11 +327,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
   }
 
   Widget _btn(String t, IconData ic, Color bg, Color fg, VoidCallback onTap) {
+    final prem = bg == C.red;
     return Pressable(
       onTap: onTap,
       child: Container(
         height: 36,
-        padding: const EdgeInsets.only(left: 20, right: 26),
+        padding: EdgeInsets.only(left: prem ? 14 : 20, right: prem ? 16 : 26),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(10),
