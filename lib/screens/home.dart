@@ -190,7 +190,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
       return Container(color: Colors.black, padding: EdgeInsets.only(top: top), child: const _TopBar());
     }
     if (_i >= on.length) _i = 0;
-    final h = w * .9 + top; // బొమ్మ ఎత్తు (time line కింద భాగంతో కలిపి)
+    final h = w * .74 + top; // ఇంతకుముందు సైజే + పైన time line భాగం
     final cur = Catalog.banners[on[_i]];
     final te = _isTelugu(cur.title);
     return SizedBox(
@@ -235,7 +235,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           child: Align(
             alignment: Alignment.bottomCenter,
             child: SizedBox(
-              height: h * .55,
+              height: h * .6,
               width: double.infinity,
               child: const DecoratedBox(
                 decoration: BoxDecoration(
@@ -256,7 +256,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
         Positioned(
           left: 18,
           right: 16,
-          bottom: 14,
+          bottom: 10,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 350),
@@ -270,19 +270,19 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: te ? 26 : 27,
-                      fontWeight: FontWeight.w800,
-                      height: te ? 1.35 : 1.15,
+                      fontSize: te ? 19 : 20,
+                      fontWeight: te ? FontWeight.w600 : FontWeight.w700,
+                      height: te ? 1.35 : 1.2,
                       letterSpacing: te ? 0 : -.3,
                       shadows: const [Shadow(color: Colors.black54, blurRadius: 12, offset: Offset(0, 2))],
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(_subOf(cur), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB8C0CE), fontSize: 13, fontWeight: FontWeight.w400)),
+                  Text(_subOf(cur), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB8C0CE), fontSize: 12, fontWeight: FontWeight.w400)),
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Row(children: [
               _btn('Play', Icons.play_arrow_rounded, Colors.white, const Color(0xFF0A0F1E), () => _open(cur)),
               const SizedBox(width: 10),
@@ -307,17 +307,17 @@ class _BannerCarouselState extends State<BannerCarousel> {
     return Pressable(
       onTap: onTap,
       child: Container(
-        height: 42,
-        padding: const EdgeInsets.only(left: 16, right: 20),
+        height: 38,
+        padding: const EdgeInsets.only(left: 14, right: 18),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(21),
+          borderRadius: BorderRadius.circular(19),
           boxShadow: bg == C.red ? [const BoxShadow(color: Color(0x80E53935), blurRadius: 14, offset: Offset(0, 4), spreadRadius: -4)] : null,
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(ic, size: 20, color: fg),
-          const SizedBox(width: 6),
-          Text(t, style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
+          Icon(ic, size: 18, color: fg),
+          const SizedBox(width: 5),
+          Text(t, style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w700)),
         ]),
       ),
     );
