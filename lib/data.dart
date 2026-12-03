@@ -237,6 +237,38 @@ class Store extends ChangeNotifier {
   Map<String, dynamic> bannerImg = {}; // index -> path
   List<bool> bannerOn = List.filled(Catalog.banners.length, true);
 
+  /// Notifications: {id, title, body, kind, time}
+  List<Map<String, dynamic>> notes = _defaultNotes();
+  Set<String> readNotes = {};
+
+  static List<Map<String, dynamic>> _defaultNotes() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return [
+      {'id': 'n_welcome', 'title': 'బుజ్జి బడికి స్వాగతం! 🎉', 'body': 'పాటలు, రైమ్స్, కథలు, PP1 పాఠాలు — అన్నీ ఒకే చోట. పిల్లలతో కలిసి ఆనందంగా నేర్చుకోండి.', 'kind': 'hello', 'time': now},
+      {'id': 'n_songs', 'title': 'కొత్త అభినయ గేయాలు', 'body': 'చందమామ రావే, చిట్టి చిలకమ్మ లాంటి పాటలు MP3 లో వినండి.', 'kind': 'audio', 'time': now - 3600000},
+      {'id': 'n_stories', 'title': 'Story World', 'body': 'తెలుగు కథలు, English Stories, GK, మంచి మాటలు — రోజుకో కథ చూపించండి.', 'kind': 'story', 'time': now - 86400000},
+      {'id': 'n_premium', 'title': 'Pre Primary 2 — Premium', 'body': 'గుణింతాలు, కూడికలు, English words — PP2 పాఠాలన్నీ Premium తో తెరుచుకుంటాయి.', 'kind': 'premium', 'time': now - 2 * 86400000},
+    ];
+  }
+
+  int get unreadNotes => notes.where((n) => !readNotes.contains(n['id'])).length;
+
+  void markAllRead() {
+    readNotes.addAll(notes.map((n) => n['id'] as String));
+    save();
+  }
+
+  void addNote(String title, String body) {
+    final t = DateTime.now().millisecondsSinceEpoch;
+    notes.insert(0, {'id': 'n_$t', 'title': title, 'body': body, 'kind': 'news', 'time': t});
+    save();
+  }
+
+  void removeNote(String id) {
+    notes.removeWhere((n) => n['id'] == id);
+    save();
+  }
+
   Future<void> load() async {
     _sp = await SharedPreferences.getInstance();
     try {
@@ -251,6 +283,9 @@ class Store extends ChangeNotifier {
         bannerImg = Map<String, dynamic>.from(m['bannerImg'] ?? {});
         final on = (m['bannerOn'] as List?)?.cast<bool>();
         if (on != null && on.length == bannerOn.length) bannerOn = List<bool>.from(on);
+        final ns = m['notes'] as List?;
+        if (ns != null) notes = [for (final n in ns) Map<String, dynamic>.from(n as Map)];
+        readNotes = Set<String>.from(m['readNotes'] ?? []);
       }
     } catch (_) {}
   }
@@ -258,7 +293,7 @@ class Store extends ChangeNotifier {
   void save() {
     _sp.setString(
       'bb_state',
-      jsonEncode({'meta': meta, 'likes': likes.toList(), 'views': views, 'profile': profile, 'plan': plan, 'bannerImg': bannerImg, 'bannerOn': bannerOn}),
+      jsonEncode({'meta': meta, 'likes': likes.toList(), 'views': views, 'profile': profile, 'plan': plan, 'bannerImg': bannerImg, 'bannerOn': bannerOn, 'notes': notes, 'readNotes': readNotes.toList()}),
     );
     notifyListeners();
   }

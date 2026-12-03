@@ -7,6 +7,7 @@ import '../data.dart';
 import '../ui.dart';
 import 'lists.dart';
 import 'premium.dart';
+import 'search.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -165,15 +166,34 @@ class _BannerCarouselState extends State<BannerCarousel> {
     if (p[0] == 'story') openSection(context, Catalog.stories[n]);
   }
 
+  /// బ్యానర్ పేరు కింద చిన్న వివరం (ఏ విభాగం)
+  String _subOf(BannerData b) {
+    final p = b.go.split(':');
+    final n = int.tryParse(p.length > 1 ? p[1] : '0') ?? 0;
+    if (p[0] == 'audio' && n < Catalog.audio.length) {
+      final a = Catalog.audio[n];
+      return '${a.name}  •  ${a.label}';
+    }
+    if (p[0] == 'story' && n < Catalog.stories.length) return '${Catalog.stories[n].name}  •  కథ';
+    return 'బుజ్జి బడి';
+  }
+
+  static bool _isTelugu(String t) => t.runes.any((c) => c >= 0x0C00 && c <= 0x0C7F);
+
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
     final on = _on;
     final top = widget.top;
-    if (on.isEmpty) return Container(height: top + 8, color: Colors.black);
-    final h = w * .74 + top; // బొమ్మ ఎత్తు (time line కింద భాగంతో కలిపి)
+    if (on.isEmpty) {
+      return Container(color: Colors.black, padding: EdgeInsets.only(top: top), child: const _TopBar());
+    }
+    if (_i >= on.length) _i = 0;
+    final h = w * .9 + top; // బొమ్మ ఎత్తు (time line కింద భాగంతో కలిపి)
+    final cur = Catalog.banners[on[_i]];
+    final te = _isTelugu(cur.title);
     return SizedBox(
-      height: h + 2,
+      height: h,
       child: Stack(children: [
         PageView.builder(
           controller: _pc,
@@ -186,65 +206,96 @@ class _BannerCarouselState extends State<BannerCarousel> {
             final img = (custom != null && File(custom).existsSync())
                 ? Image.file(File(custom), fit: BoxFit.cover, alignment: Alignment.topCenter)
                 : Image.asset(b.asset, fit: BoxFit.cover, alignment: Alignment.topCenter);
-            return GestureDetector(
-              onTap: () => _open(b),
-              child: Stack(fit: StackFit.expand, children: [
-                Positioned(left: 0, right: 0, top: 0, height: h, child: img),
-                // పైన నలుపు → బ్యానర్‌లోకి మెత్తగా కలిసిపోతుంది
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  height: top + 70,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: const [Colors.black, Colors.black, Color(0x99000000), Color(0x00000000)],
-                        stops: [0, top / (top + 70) * .6, top / (top + 70) + .12, 1],
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: h - w * .74 * .45,
-                  height: w * .74 * .45 + 2,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x000A0F1E), Color(0xB30A0F1E), C.bg], stops: [0, .6, 1]),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: h - 62,
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    _btn('Play', Icons.play_arrow_rounded, Colors.white, const Color(0xFF0A0F1E), () => _open(b)),
-                    const SizedBox(width: 9),
-                    _btn('Premium', Icons.workspace_premium_rounded, C.red, Colors.white, () => Navigator.push(context, slideRoute(const PremiumPage()))),
-                  ]),
-                ),
-              ]),
-            );
+            return GestureDetector(onTap: () => _open(b), child: img);
           },
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 2,
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var k = 0; k < on.length; k++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: k == _i ? 20 : 6,
-                height: 4,
-                decoration: BoxDecoration(color: k == _i ? C.gold : const Color(0x55FFFFFF), borderRadius: BorderRadius.circular(3)),
+        // పైన నలుపు → బ్యానర్‌లోకి మెత్తగా కలిసిపోతుంది
+        IgnorePointer(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: top + 110,
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: const [Colors.black, Colors.black, Color(0x8C000000), Color(0x00000000)],
+                    stops: [0, top / (top + 110) * .6, top / (top + 110) + .2, 1],
+                  ),
+                ),
               ),
+            ),
+          ),
+        ),
+        // కింద చీకటి → పేరు, buttons స్పష్టంగా కనిపిస్తాయి
+        IgnorePointer(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              height: h * .55,
+              width: double.infinity,
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x000A0F1E), Color(0x990A0F1E), Color(0xE60A0F1E), C.bg],
+                    stops: [0, .45, .8, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        // పైన: పేరు + search + notification
+        Positioned(left: 0, right: 0, top: top, child: const _TopBar()),
+        // కింద: పేరు, వివరం, buttons, dots
+        Positioned(
+          left: 18,
+          right: 16,
+          bottom: 14,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 350),
+              child: Column(
+                key: ValueKey(on[_i]),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    cur.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: te ? 26 : 27,
+                      fontWeight: FontWeight.w800,
+                      height: te ? 1.35 : 1.15,
+                      letterSpacing: te ? 0 : -.3,
+                      shadows: const [Shadow(color: Colors.black54, blurRadius: 12, offset: Offset(0, 2))],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(_subOf(cur), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB8C0CE), fontSize: 13, fontWeight: FontWeight.w400)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(children: [
+              _btn('Play', Icons.play_arrow_rounded, Colors.white, const Color(0xFF0A0F1E), () => _open(cur)),
+              const SizedBox(width: 10),
+              _btn('Premium', Icons.workspace_premium_rounded, C.red, Colors.white, () => Navigator.push(context, slideRoute(const PremiumPage()))),
+              const Spacer(),
+              for (var k = 0; k < on.length; k++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  margin: const EdgeInsets.only(left: 5),
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: k == _i ? C.red : const Color(0x66FFFFFF)),
+                ),
+            ]),
           ]),
         ),
       ]),
@@ -255,17 +306,55 @@ class _BannerCarouselState extends State<BannerCarousel> {
     return Pressable(
       onTap: onTap,
       child: Container(
-        height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        height: 42,
+        padding: const EdgeInsets.only(left: 16, right: 20),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(7),
+          borderRadius: BorderRadius.circular(21),
           boxShadow: bg == C.red ? [const BoxShadow(color: Color(0x80E53935), blurRadius: 14, offset: Offset(0, 4), spreadRadius: -4)] : null,
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(ic, size: 16, color: fg),
-          const SizedBox(width: 5),
-          Text(t, style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w700)),
+          Icon(ic, size: 20, color: fg),
+          const SizedBox(width: 6),
+          Text(t, style: TextStyle(color: fg, fontSize: 15, fontWeight: FontWeight.w700)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// హోమ్ పైభాగం: యాప్ పేరు + search + notification
+class _TopBar extends StatelessWidget {
+  const _TopBar();
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 56,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 18, right: 6),
+        child: Row(children: [
+          const Text('బుజ్జి బడి',
+              style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, shadows: [Shadow(color: Colors.black54, blurRadius: 10)])),
+          const Spacer(),
+          IconButton(
+            icon: const Icon(Icons.search_rounded, size: 27, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]),
+            onPressed: () => Navigator.push(context, slideRoute(const SearchPage())),
+          ),
+          ListenableBuilder(
+            listenable: Store.I,
+            builder: (context, _) => IconButton(
+              icon: Stack(clipBehavior: Clip.none, children: [
+                const Icon(Icons.notifications_none_rounded, size: 27, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]),
+                if (Store.I.unreadNotes > 0)
+                  Positioned(
+                    right: 1,
+                    top: 1,
+                    child: Container(width: 9, height: 9, decoration: BoxDecoration(color: C.red, shape: BoxShape.circle, border: Border.all(color: Colors.black, width: 1.5))),
+                  ),
+              ]),
+              onPressed: () => Navigator.push(context, slideRoute(const NotificationsPage())),
+            ),
+          ),
         ]),
       ),
     );

@@ -14,7 +14,7 @@ class AdminPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: C.bg,
@@ -31,12 +31,14 @@ class AdminPage extends StatelessWidget {
             labelColor: Colors.white,
             unselectedLabelColor: C.sub,
             dividerColor: C.line,
-            tabs: [Tab(text: 'బ్యానర్లు'), Tab(text: 'బొమ్మలు'), Tab(text: 'ఫైల్స్')],
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [Tab(text: 'బ్యానర్లు'), Tab(text: 'బొమ్మలు'), Tab(text: 'ఫైల్స్'), Tab(text: 'Notifications')],
           ),
         ),
         body: ListenableBuilder(
           listenable: Store.I,
-          builder: (context, _) => const TabBarView(children: [_Banners(), _Thumbs(), _Files()]),
+          builder: (context, _) => const TabBarView(children: [_Banners(), _Thumbs(), _Files(), _Notes()]),
         ),
       ),
     );
@@ -265,6 +267,77 @@ class _Hint extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: const Color(0x1A4C7BEA), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x334C7BEA))),
       child: Text(t, style: const TextStyle(color: Color(0xFFCFE0FF), fontSize: 12.5, height: 1.4)),
+    );
+  }
+}
+
+
+/// Admin: Notifications పంపడం / తీసేయడం
+class _Notes extends StatefulWidget {
+  const _Notes();
+  @override
+  State<_Notes> createState() => _NotesState();
+}
+
+class _NotesState extends State<_Notes> {
+  final _t = TextEditingController();
+  final _b = TextEditingController();
+
+  @override
+  void dispose() {
+    _t.dispose();
+    _b.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _dec(String h) => InputDecoration(
+        hintText: h,
+        hintStyle: const TextStyle(color: C.dim),
+        filled: true,
+        fillColor: C.card,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white12)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        const _Hint('ఇక్కడ రాసినది యాప్ పైన గంట (🔔) లో కనిపిస్తుంది.'),
+        TextField(controller: _t, style: const TextStyle(color: C.text), decoration: _dec('శీర్షిక (Title)')),
+        const SizedBox(height: 10),
+        TextField(controller: _b, minLines: 2, maxLines: 4, style: const TextStyle(color: C.text), decoration: _dec('వివరం')),
+        const SizedBox(height: 10),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: C.blue, minimumSize: const Size.fromHeight(46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          icon: const Icon(Icons.send_rounded, size: 18),
+          label: const Text('Notification పెట్టండి'),
+          onPressed: () {
+            if (_t.text.trim().isEmpty) return;
+            Store.I.addNote(_t.text.trim(), _b.text.trim());
+            _t.clear();
+            _b.clear();
+            FocusScope.of(context).unfocus();
+            toast(context, 'Notification పెట్టబడింది');
+          },
+        ),
+        const SizedBox(height: 18),
+        for (final n in Store.I.notes)
+          Card(
+            color: C.card,
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              title: Text(n['title'] as String? ?? '', style: const TextStyle(color: C.text, fontSize: 14.5, fontWeight: FontWeight.w600)),
+              subtitle: Text(n['body'] as String? ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.sub, fontSize: 12.5)),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline_rounded, color: C.sub),
+                onPressed: () => Store.I.removeNote(n['id'] as String),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
