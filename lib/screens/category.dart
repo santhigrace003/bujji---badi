@@ -10,7 +10,7 @@ class CategoryTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const PageHead('Category', back: false),
+      appBar: const PageHead('Category', back: false, groove: true),
       body: ListenableBuilder(
         listenable: Store.I,
         builder: (context, _) => RefreshIndicator(
@@ -19,9 +19,9 @@ class CategoryTab extends StatelessWidget {
           onRefresh: () => Future.delayed(const Duration(milliseconds: 600)),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.only(top: 2, bottom: 24),
             children: [
-              _head('MP3 పాటలు'),
+              _head('MP3 పాటలు', top: 10),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Row(children: [
@@ -42,8 +42,8 @@ class CategoryTab extends StatelessWidget {
     );
   }
 
-  Widget _head(String t) => Padding(
-        padding: const EdgeInsets.fromLTRB(14, 20, 14, 10),
+  Widget _head(String t, {double top = 20}) => Padding(
+        padding: EdgeInsets.fromLTRB(14, top, 14, 10),
         child: Text(t, style: const TextStyle(color: C.text, fontSize: 17, fontWeight: FontWeight.w700)),
       );
 

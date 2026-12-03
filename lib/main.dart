@@ -12,7 +12,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.I.load();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.black,
+    statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
     systemNavigationBarColor: C.nav,
     systemNavigationBarIconBrightness: Brightness.light,
@@ -43,7 +43,87 @@ class BujjiBadiApp extends StatelessWidget {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
         }),
       ),
-      home: Shell(key: shellKey),
+      home: const SplashGate(),
+    );
+  }
+}
+
+/// తెరవగానే: app icon + పేరు మెల్లగా కనిపించి, ఆ తర్వాత యాప్ (గుండ్రంగా తిరిగే animation లేదు)
+class SplashGate extends StatefulWidget {
+  const SplashGate({super.key});
+  @override
+  State<SplashGate> createState() => _SplashGateState();
+}
+
+class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
+  bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 1700), () {
+      if (mounted) setState(() => _done = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 450),
+      switchInCurve: Curves.easeOut,
+      child: _done ? Shell(key: shellKey) : _splash(),
+    );
+  }
+
+  Widget _splash() {
+    final icon = CurvedAnimation(parent: _a, curve: const Interval(0, .75, curve: Curves.easeOutCubic));
+    final text = CurvedAnimation(parent: _a, curve: const Interval(.35, 1, curve: Curves.easeOut));
+    return Scaffold(
+      key: const ValueKey('splash'),
+      backgroundColor: C.bg,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(center: Alignment(0, -.15), radius: .9, colors: [Color(0xFF14203E), C.bg]),
+        ),
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            FadeTransition(
+              opacity: icon,
+              child: ScaleTransition(
+                scale: Tween(begin: .88, end: 1.0).animate(icon),
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 30, offset: Offset(0, 14), spreadRadius: -6)],
+                  ),
+                  child: ClipRRect(borderRadius: BorderRadius.circular(28), child: Image.asset('assets/icons/app_icon.png', fit: BoxFit.cover)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            FadeTransition(
+              opacity: text,
+              child: SlideTransition(
+                position: Tween(begin: const Offset(0, .25), end: Offset.zero).animate(text),
+                child: const Column(children: [
+                  Text('బుజ్జి బడి', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: .3)),
+                  SizedBox(height: 6),
+                  Text('ఆడుతూ పాడుతూ నేర్చుకుందాం', style: TextStyle(color: Color(0xFF9FB0D0), fontSize: 13.5, fontWeight: FontWeight.w400)),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

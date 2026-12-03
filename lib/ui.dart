@@ -258,9 +258,11 @@ class PageHead extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget> actions;
   /// true: పైన time line దగ్గర నలుపు; false: పేజీ రంగే పైకి
   final bool blackTop;
-  const PageHead(this.title, {super.key, this.back = true, this.actions = const [], this.blackTop = true});
+  const PageHead(this.title, {super.key, this.back = true, this.actions = const [], this.blackTop = false, this.groove = false});
+  /// true: శీర్షిక కింద లోపలికి నొక్కినట్టు ఉండే సన్నని గాడి
+  final bool groove;
   @override
-  Size get preferredSize => const Size.fromHeight(58);
+  Size get preferredSize => Size.fromHeight(groove ? 64 : 58);
   @override
   Widget build(BuildContext context) {
     return AppBar(
@@ -282,6 +284,28 @@ class PageHead extends StatelessWidget implements PreferredSizeWidget {
           : null,
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.text, fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: .1)),
       actions: actions,
+      bottom: groove ? const PreferredSize(preferredSize: Size.fromHeight(6), child: Groove()) : null,
+    );
+  }
+}
+
+/// లోపలికి నొక్కినట్టు ఉండే సన్నని గాడి (పైన చీకటి గీత, కింద వెలుగు గీత, చివర్లు మసకగా)
+class Groove extends StatelessWidget {
+  const Groove({super.key});
+  @override
+  Widget build(BuildContext context) {
+    Widget line(Color c) => Container(
+          height: 1,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [c.withOpacity(0), c, c, c.withOpacity(0)], stops: const [0, .12, .88, 1]),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 2, 14, 3),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        line(const Color(0xFF03050B)),
+        line(const Color(0xFF1F2A44)),
+      ]),
     );
   }
 }
