@@ -190,7 +190,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
       return Container(color: Colors.black, padding: EdgeInsets.only(top: top), child: const _TopBar());
     }
     if (_i >= on.length) _i = 0;
-    final h = w * .74 + top; // ఇంతకుముందు సైజే + పైన time line భాగం
+    final h = w * .64 + top; // కొంచెం చిన్నది: తెరవగానే Pre Primary 1 కనిపిస్తుంది
     final cur = Catalog.banners[on[_i]];
     final te = _isTelugu(cur.title);
     return SizedBox(
@@ -215,15 +215,15 @@ class _BannerCarouselState extends State<BannerCarousel> {
           child: Align(
             alignment: Alignment.topCenter,
             child: SizedBox(
-              height: top + 110,
+              height: top + 150,
               width: double.infinity,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: const [Colors.black, Colors.black, Color(0x8C000000), Color(0x00000000)],
-                    stops: [0, top / (top + 110) * .6, top / (top + 110) + .2, 1],
+                    colors: const [Colors.black, Color(0xE6000000), Color(0x80000000), Color(0x33000000), Color(0x00000000)],
+                    stops: [0, top / (top + 150) * .7, top / (top + 150) + .18, top / (top + 150) + .45, 1],
                   ),
                 ),
               ),
@@ -307,11 +307,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
     return Pressable(
       onTap: onTap,
       child: Container(
-        height: 38,
-        padding: const EdgeInsets.only(left: 14, right: 18),
+        height: 36,
+        padding: const EdgeInsets.only(left: 20, right: 26),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(19),
+          borderRadius: BorderRadius.circular(10),
           boxShadow: bg == C.red ? [const BoxShadow(color: Color(0x80E53935), blurRadius: 14, offset: Offset(0, 4), spreadRadius: -4)] : null,
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -330,17 +330,11 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 56,
+      height: 50,
       child: Padding(
         padding: const EdgeInsets.only(left: 18, right: 6),
         child: Row(children: [
-          const Text('బుజ్జి బడి',
-              style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, shadows: [Shadow(color: Colors.black54, blurRadius: 10)])),
           const Spacer(),
-          IconButton(
-            icon: const Icon(Icons.search_rounded, size: 27, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]),
-            onPressed: () => Navigator.push(context, slideRoute(const SearchPage())),
-          ),
           IconButton(
             icon: const Icon(Icons.file_download_outlined, size: 27, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]),
             onPressed: () => Navigator.push(context, slideRoute(const DownloadsPage())),
