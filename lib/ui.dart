@@ -278,11 +278,12 @@ class PageHead extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// 3 వరుసల grid (లోపలి పేజీలు)
+/// 3 వరుసల grid (లోపలి పేజీలు) — Home లాగే 5 gap
 class Grid3 extends StatelessWidget {
   final List<Widget> children;
   final int cols;
-  const Grid3({super.key, required this.children, this.cols = 3});
+  final double gap;
+  const Grid3({super.key, required this.children, this.cols = 3, this.gap = 5});
   @override
   Widget build(BuildContext context) {
     return GridView.count(
@@ -290,8 +291,8 @@ class Grid3 extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
+      mainAxisSpacing: gap,
+      crossAxisSpacing: gap,
       childAspectRatio: 7 / 10,
       children: children,
     );

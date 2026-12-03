@@ -122,10 +122,14 @@ class BottomBar extends StatelessWidget {
                         color: i == current ? const Color(0x296E96EB) : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: CustomPaint(
-                        size: const Size(24, 24),
-                        painter: NavIconPainter(i, i == current ? const Color(0xFFCFE0FF) : const Color(0xFF8C96AA)),
-                      ),
+                      child: i == 0
+                          // Home: ఇంతకుముందు ఉన్న icon
+                          ? Icon(i == current ? Icons.home_rounded : Icons.home_outlined,
+                              size: 24, color: i == current ? const Color(0xFFCFE0FF) : const Color(0xFF8C96AA))
+                          : CustomPaint(
+                              size: const Size(24, 24),
+                              painter: NavIconPainter(i, i == current ? const Color(0xFFCFE0FF) : const Color(0xFF8C96AA)),
+                            ),
                     ),
                     const SizedBox(height: 3),
                     Text(_items[i],

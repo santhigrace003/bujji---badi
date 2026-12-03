@@ -51,7 +51,7 @@ class CategoryTab extends StatelessWidget {
     final cols = list.length == 4 ? 4 : 3;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _head(title),
-      Grid3(cols: cols, children: [
+      Grid3(cols: cols, gap: 8, children: [
         for (final s in list)
           Tile(
             itemKey: s.key,
