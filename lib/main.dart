@@ -101,6 +101,8 @@ class BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // లోపలి పేజీల్లో కూడా ఏ tab నుంచి వచ్చామో అది select అయి ఉంటుంది
+    final current = this.current >= 0 ? this.current : (shellKey.currentState?.tab ?? 0);
     return Container(
       decoration: const BoxDecoration(color: C.nav, border: Border(top: BorderSide(color: Color(0x14FFFFFF)))),
       child: SafeArea(
@@ -118,6 +120,10 @@ class BottomBar extends StatelessWidget {
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeOut,
                       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: i == current ? const Color(0x296E96EB) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       child: i == 0
                           // Home: ఇంతకుముందు ఉన్న icon
                           ? Icon(i == current ? Icons.home_rounded : Icons.home_outlined,
