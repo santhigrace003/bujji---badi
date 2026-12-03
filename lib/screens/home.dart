@@ -53,7 +53,7 @@ class _HomeTabState extends State<HomeTab> {
             const BannerCarousel(),
             // పై 4 MP3 బాక్సులు
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
               child: Row(children: [
                 for (var i = 0; i < Catalog.audio.length; i++) ...[
                   if (i > 0) const SizedBox(width: 5),
@@ -170,7 +170,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     final on = _on;
     if (on.isEmpty) return const SizedBox(height: 8);
     return SizedBox(
-      height: w * .78 + 26,
+      height: w * .74 + 2,
       child: Stack(children: [
         PageView.builder(
           controller: _pc,
@@ -186,12 +186,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
             return GestureDetector(
               onTap: () => _open(b),
               child: Stack(fit: StackFit.expand, children: [
-                Positioned(left: 0, right: 0, top: 0, height: w * .78, child: img),
+                Positioned(left: 0, right: 0, top: 0, height: w * .74, child: img),
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: w * .78 * .55,
-                  height: w * .78 * .45 + 2,
+                  top: w * .74 * .55,
+                  height: w * .74 * .45 + 2,
                   child: const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x000A0F1E), Color(0xB30A0F1E), C.bg], stops: [0, .6, 1]),
@@ -201,7 +201,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: w * .78 - 58,
+                  top: w * .74 - 62,
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     _btn('Play', Icons.play_arrow_rounded, Colors.white, const Color(0xFF0A0F1E), () => _open(b)),
                     const SizedBox(width: 9),
@@ -215,7 +215,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
         Positioned(
           left: 0,
           right: 0,
-          bottom: 4,
+          bottom: 2,
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             for (var k = 0; k < on.length; k++)
               AnimatedContainer(

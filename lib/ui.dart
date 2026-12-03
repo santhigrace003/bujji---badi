@@ -238,7 +238,7 @@ class RowHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 22, 14, 10),
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 9),
       child: Row(children: [
         Expanded(child: Text(title, style: const TextStyle(color: C.text, fontSize: 18, fontWeight: FontWeight.w700))),
         if (onAll != null)
@@ -343,7 +343,7 @@ class DiamondDivider extends StatelessWidget {
           ),
         );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
       child: Row(children: [
         line(true),
         const SizedBox(width: 10),
