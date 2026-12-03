@@ -43,14 +43,6 @@ class BujjiBadiApp extends StatelessWidget {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
         }),
       ),
-      builder: (context, child) {
-        final top = MediaQuery.of(context).padding.top;
-        return Stack(children: [
-          child ?? const SizedBox(),
-          // పైన time line వరకు నలుపు
-          Positioned(left: 0, right: 0, top: 0, height: top, child: const ColoredBox(color: Colors.black)),
-        ]);
-      },
       home: Shell(key: shellKey),
     );
   }

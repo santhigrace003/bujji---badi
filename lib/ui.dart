@@ -256,7 +256,9 @@ class PageHead extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool back;
   final List<Widget> actions;
-  const PageHead(this.title, {super.key, this.back = true, this.actions = const []});
+  /// true: పైన time line దగ్గర నలుపు; false: పేజీ రంగే పైకి
+  final bool blackTop;
+  const PageHead(this.title, {super.key, this.back = true, this.actions = const [], this.blackTop = true});
   @override
   Size get preferredSize => const Size.fromHeight(58);
   @override
@@ -272,6 +274,12 @@ class PageHead extends StatelessWidget implements PreferredSizeWidget {
           ? IconButton(icon: const Icon(Icons.arrow_back_rounded, size: 23, color: C.text), onPressed: () => Navigator.maybePop(context))
           : null,
       toolbarHeight: 58,
+      flexibleSpace: blackTop
+          ? Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(height: MediaQuery.of(context).padding.top, width: double.infinity, child: const ColoredBox(color: Colors.black)),
+            )
+          : null,
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.text, fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: .1)),
       actions: actions,
     );

@@ -14,7 +14,7 @@ class ProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const PageHead('Profile', back: false),
+      appBar: const PageHead('Profile', back: false, blackTop: false),
       body: ListenableBuilder(
         listenable: Store.I,
         builder: (context, _) {

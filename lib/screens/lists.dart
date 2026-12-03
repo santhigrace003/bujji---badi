@@ -24,7 +24,7 @@ class SectionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = section.items.take(9).toList();
     return Scaffold(
-      appBar: PageHead(section.name),
+      appBar: PageHead(section.name, blackTop: false),
       bottomNavigationBar: const BottomBar(),
       body: ListenableBuilder(
         listenable: Store.I,
@@ -66,7 +66,7 @@ class SectionsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PageHead(title),
+      appBar: PageHead(title, blackTop: false),
       bottomNavigationBar: const BottomBar(),
       body: ListView(
         padding: const EdgeInsets.only(top: 4, bottom: 24),
@@ -99,7 +99,7 @@ class AudioListPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = section.items.take(9).toList();
     return Scaffold(
-      appBar: PageHead(section.name),
+      appBar: PageHead(section.name, blackTop: false),
       bottomNavigationBar: const BottomBar(),
       body: ListenableBuilder(
         listenable: Store.I,

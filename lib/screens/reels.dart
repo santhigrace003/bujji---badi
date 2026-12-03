@@ -25,6 +25,7 @@ class ReelsTabState extends State<ReelsTab> {
     final top = MediaQuery.of(context).padding.top;
     return Stack(children: [
       ReelsFeed(items: Catalog.reelsFeed, start: 0, active: _active),
+      Positioned(left: 0, right: 0, top: 0, height: top, child: const ColoredBox(color: Colors.black)),
       Positioned(
         top: top + 10,
         left: 14,
@@ -49,6 +50,7 @@ class ReelsViewer extends StatelessWidget {
       bottomNavigationBar: const BottomBar(),
       body: Stack(children: [
         ReelsFeed(items: items, start: start, active: true),
+        Positioned(left: 0, right: 0, top: 0, height: top, child: const ColoredBox(color: Colors.black)),
         Positioned(
           top: top + 4,
           left: 4,
