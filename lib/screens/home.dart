@@ -49,8 +49,7 @@ class _HomeTabState extends State<HomeTab> {
           padding: EdgeInsets.zero,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            Container(height: top, color: Colors.black),
-            const BannerCarousel(),
+            BannerCarousel(top: top),
             // పై 4 MP3 బాక్సులు
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
@@ -128,7 +127,9 @@ class _HomeTabState extends State<HomeTab> {
 
 /// పైన బ్యానర్లు — దానంతట అదే మారుతాయి
 class BannerCarousel extends StatefulWidget {
-  const BannerCarousel({super.key});
+  /// పైన time line ఎత్తు — బ్యానర్ దాని కిందకి కూడా వెళ్తుంది
+  final double top;
+  const BannerCarousel({super.key, this.top = 0});
   @override
   State<BannerCarousel> createState() => _BannerCarouselState();
 }
@@ -168,9 +169,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
     final on = _on;
-    if (on.isEmpty) return const SizedBox(height: 8);
+    final top = widget.top;
+    if (on.isEmpty) return Container(height: top + 8, color: Colors.black);
+    final h = w * .74 + top; // బొమ్మ ఎత్తు (time line కింద భాగంతో కలిపి)
     return SizedBox(
-      height: w * .74 + 2,
+      height: h + 2,
       child: Stack(children: [
         PageView.builder(
           controller: _pc,
@@ -186,11 +189,28 @@ class _BannerCarouselState extends State<BannerCarousel> {
             return GestureDetector(
               onTap: () => _open(b),
               child: Stack(fit: StackFit.expand, children: [
-                Positioned(left: 0, right: 0, top: 0, height: w * .74, child: img),
+                Positioned(left: 0, right: 0, top: 0, height: h, child: img),
+                // పైన నలుపు → బ్యానర్‌లోకి మెత్తగా కలిసిపోతుంది
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: w * .74 * .55,
+                  top: 0,
+                  height: top + 70,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: const [Colors.black, Colors.black, Color(0x99000000), Color(0x00000000)],
+                        stops: [0, top / (top + 70) * .6, top / (top + 70) + .12, 1],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: h - w * .74 * .45,
                   height: w * .74 * .45 + 2,
                   child: const DecoratedBox(
                     decoration: BoxDecoration(
@@ -201,7 +221,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: w * .74 - 62,
+                  top: h - 62,
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     _btn('Play', Icons.play_arrow_rounded, Colors.white, const Color(0xFF0A0F1E), () => _open(b)),
                     const SizedBox(width: 9),
