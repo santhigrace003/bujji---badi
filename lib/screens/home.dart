@@ -17,6 +17,17 @@ class HomeTab extends StatefulWidget {
 }
 
 class _HomeTabState extends State<HomeTab> {
+  /// బ్యానర్ కింద నుంచి Pre Primary 1 వరకు ఉన్న భాగం
+  final _firstKey = GlobalKey();
+  double? _firstH;
+
+  void _measure() {
+    final box = _firstKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final h = box.size.height;
+    if (_firstH == null || (h - _firstH!).abs() > .5) setState(() => _firstH = h);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +47,13 @@ class _HomeTabState extends State<HomeTab> {
     final top = MediaQuery.of(context).padding.top;
     final w = MediaQuery.of(context).size.width;
     final rowW = (w - 28 - 10) / 3;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    return LayoutBuilder(builder: (context, box) {
+    // తెరవగానే Pre Primary 1 వరకు సరిగ్గా కనిపించాలి; మిగతావి scroll లో
+    double? bannerH;
+    if (_firstH != null && box.maxHeight.isFinite) {
+      bannerH = (box.maxHeight - _firstH! - 14).clamp(w * .55 + top, w * 1.35 + top);
+    }
     return ColoredBox(
       color: C.bg,
       child: RefreshIndicator(
@@ -51,20 +69,22 @@ class _HomeTabState extends State<HomeTab> {
           padding: EdgeInsets.zero,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            BannerCarousel(top: top),
-            // పై 4 MP3 బాక్సులు
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-              child: Row(children: [
-                for (var i = 0; i < Catalog.audio.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 5),
-                  Expanded(child: Mp3Tile(Catalog.audio[i], onTap: () => openAudioList(context, i))),
-                ],
-              ]),
-            ),
-            const DiamondDivider(),
-            RowHeader('Pre Primary 1', onAll: () => openSections(context, 'Pre Primary 1', Catalog.pp1)),
-            _row3(context, Catalog.pp1, rowW, (i) => openSection(context, Catalog.pp1[i])),
+            BannerCarousel(top: top, height: bannerH),
+            Column(key: _firstKey, mainAxisSize: MainAxisSize.min, children: [
+              // పై 4 MP3 బాక్సులు
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+                child: Row(children: [
+                  for (var i = 0; i < Catalog.audio.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 5),
+                    Expanded(child: Mp3Tile(Catalog.audio[i], onTap: () => openAudioList(context, i))),
+                  ],
+                ]),
+              ),
+              const DiamondDivider(),
+              RowHeader('Pre Primary 1', onAll: () => openSections(context, 'Pre Primary 1', Catalog.pp1)),
+              _row3(context, Catalog.pp1, rowW, (i) => openSection(context, Catalog.pp1[i])),
+            ]),
             RowHeader('Pre Primary 2', onAll: () => openSections(context, 'Pre Primary 2', Catalog.pp2)),
             _row3(context, Catalog.pp2, rowW, (i) => openSection(context, Catalog.pp2[i])),
             RowHeader('Entertainment', onAll: () => openSections(context, 'Entertainment', Catalog.videos)),
@@ -76,6 +96,7 @@ class _HomeTabState extends State<HomeTab> {
         ),
       ),
     );
+    });
   }
 
   Widget _row3(BuildContext context, List<Section> list, double w, void Function(int) onTap) {
@@ -131,7 +152,9 @@ class _HomeTabState extends State<HomeTab> {
 class BannerCarousel extends StatefulWidget {
   /// పైన time line ఎత్తు — బ్యానర్ దాని కిందకి కూడా వెళ్తుంది
   final double top;
-  const BannerCarousel({super.key, this.top = 0});
+  /// మొత్తం ఎత్తు (పైన time line తో కలిపి); లేకపోతే సాధారణ సైజు
+  final double? height;
+  const BannerCarousel({super.key, this.top = 0, this.height});
   @override
   State<BannerCarousel> createState() => _BannerCarouselState();
 }
@@ -190,7 +213,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
       return Container(color: Colors.black, padding: EdgeInsets.only(top: top), child: const _TopBar());
     }
     if (_i >= on.length) _i = 0;
-    final h = w * .64 + top; // కొంచెం చిన్నది: తెరవగానే Pre Primary 1 కనిపిస్తుంది
+    final h = widget.height ?? (w * .64 + top);
     final cur = Catalog.banners[on[_i]];
     final te = _isTelugu(cur.title);
     return SizedBox(
