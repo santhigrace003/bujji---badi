@@ -241,6 +241,23 @@ class Store extends ChangeNotifier {
   List<Map<String, dynamic>> notes = _defaultNotes();
   Set<String> readNotes = {};
 
+  /// Download చేసినవి (యాప్ లోపలే ఉంటాయి, phone gallery లోకి వెళ్ళవు)
+  Set<String> downloads = {};
+  bool downloaded(String key) => downloads.contains(key) && media(key) != null;
+
+  /// true: download అయింది; false: ఈ ఫైల్ ఇంకా అందుబాటులో లేదు
+  bool download(String key) {
+    if (media(key) == null) return false;
+    downloads.add(key);
+    save();
+    return true;
+  }
+
+  void removeDownload(String key) {
+    downloads.remove(key);
+    save();
+  }
+
   static List<Map<String, dynamic>> _defaultNotes() {
     final now = DateTime.now().millisecondsSinceEpoch;
     return [
@@ -286,6 +303,7 @@ class Store extends ChangeNotifier {
         final ns = m['notes'] as List?;
         if (ns != null) notes = [for (final n in ns) Map<String, dynamic>.from(n as Map)];
         readNotes = Set<String>.from(m['readNotes'] ?? []);
+        downloads = Set<String>.from(m['downloads'] ?? []);
       }
     } catch (_) {}
   }
@@ -293,7 +311,7 @@ class Store extends ChangeNotifier {
   void save() {
     _sp.setString(
       'bb_state',
-      jsonEncode({'meta': meta, 'likes': likes.toList(), 'views': views, 'profile': profile, 'plan': plan, 'bannerImg': bannerImg, 'bannerOn': bannerOn, 'notes': notes, 'readNotes': readNotes.toList()}),
+      jsonEncode({'meta': meta, 'likes': likes.toList(), 'views': views, 'profile': profile, 'plan': plan, 'bannerImg': bannerImg, 'bannerOn': bannerOn, 'notes': notes, 'readNotes': readNotes.toList(), 'downloads': downloads.toList()}),
     );
     notifyListeners();
   }

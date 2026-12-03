@@ -390,3 +390,105 @@ Route<T> slideRoute<T>(Widget page) {
     },
   );
 }
+
+
+/// Download button: ⬇️ → తిరిగే గుండ్రం → ✓ Downloaded
+class DownloadButton extends StatefulWidget {
+  final String itemKey;
+  /// true: Reels లాగా icon + కింద పేరు; false: చిన్న గుండ్రటి button
+  final bool reel;
+  const DownloadButton({super.key, required this.itemKey, this.reel = true});
+  @override
+  State<DownloadButton> createState() => _DownloadButtonState();
+}
+
+class _DownloadButtonState extends State<DownloadButton> {
+  bool _busy = false;
+
+  Future<void> _tap() async {
+    final k = widget.itemKey;
+    if (_busy) return;
+    if (Store.I.downloaded(k)) {
+      final rm = await showModalBottomSheet<bool>(
+        context: context,
+        backgroundColor: C.card,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+        builder: (c) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 10),
+            Container(width: 38, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+            const ListTile(
+              leading: Icon(Icons.download_done_rounded, color: Color(0xFF3FD48F)),
+              title: Text('Download అయింది', style: TextStyle(color: C.text, fontWeight: FontWeight.w600)),
+              subtitle: Text('Internet లేకపోయినా యాప్‌లో play అవుతుంది', style: TextStyle(color: C.sub, fontSize: 12.5)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded, color: C.red),
+              title: const Text('Downloads నుంచి తీసేయండి', style: TextStyle(color: C.text)),
+              onTap: () => Navigator.pop(c, true),
+            ),
+            const SizedBox(height: 6),
+          ]),
+        ),
+      );
+      if (rm == true) {
+        Store.I.removeDownload(k);
+        if (mounted) setState(() {});
+      }
+      return;
+    }
+    setState(() => _busy = true);
+    await Future.delayed(const Duration(milliseconds: 900));
+    final ok = Store.I.download(k);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    toast(context, ok ? 'Download అయింది ✓  యాప్‌లోనే ఉంటుంది' : 'ఇది ఇంకా అందుబాటులో లేదు');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final done = Store.I.downloaded(widget.itemKey);
+    final icon = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+      child: _busy
+          ? const SizedBox(key: ValueKey('b'), width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+          : Icon(
+              done ? Icons.download_done_rounded : Icons.download_rounded,
+              key: ValueKey(done),
+              size: widget.reel ? 26 : 22,
+              color: done ? const Color(0xFF3FD48F) : (widget.reel ? Colors.white : C.text),
+              shadows: widget.reel ? const [Shadow(color: Colors.black54, blurRadius: 8)] : null,
+            ),
+    );
+    if (!widget.reel) {
+      return Pressable(
+        onTap: _tap,
+        child: Container(
+          width: 40,
+          height: 40,
+          margin: const EdgeInsets.only(right: 10),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: done ? const Color(0x223FD48F) : const Color(0x14FFFFFF),
+            border: Border.all(color: done ? const Color(0x663FD48F) : Colors.white12),
+          ),
+          alignment: Alignment.center,
+          child: icon,
+        ),
+      );
+    }
+    return GestureDetector(
+      onTap: _tap,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(children: [
+          SizedBox(width: 28, height: 28, child: Center(child: icon)),
+          const SizedBox(height: 3),
+          Text(_busy ? '...' : (done ? 'Saved' : 'Download'),
+              style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w400, shadows: [Shadow(color: Colors.black54, blurRadius: 6)])),
+        ]),
+      ),
+    );
+  }
+}

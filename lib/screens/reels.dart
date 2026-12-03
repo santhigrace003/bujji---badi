@@ -226,6 +226,7 @@ class _ReelPageState extends State<ReelPage> {
             _side(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, 'Like', () => setState(() => Store.I.toggleLike(it.key)),
                 color: liked ? const Color(0xFFFF4D6D) : Colors.white),
             _side(Icons.reply_rounded, 'Share', () => Share.share('${it.title} — బుజ్జి బడి యాప్‌లో చూడండి'), flip: true),
+            DownloadButton(key: ValueKey('dl${it.key}'), itemKey: it.key),
             _side(widget.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, 'Sound', widget.onMute),
           ]),
         ),

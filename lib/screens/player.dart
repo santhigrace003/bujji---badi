@@ -110,7 +110,7 @@ class _PlayerPageState extends State<PlayerPage> {
     final frac = _dur.inMilliseconds == 0 ? 0.0 : (_pos.inMilliseconds / _dur.inMilliseconds).clamp(0.0, 1.0);
     final sw = (w - 28 - 4 * 8) / 4.5;
     return Scaffold(
-      appBar: PageHead(widget.section.name),
+      appBar: PageHead(widget.section.name, actions: [DownloadButton(key: ValueKey('dl${_cur.key}'), itemKey: _cur.key, reel: false)]),
       bottomNavigationBar: const BottomBar(),
       body: Stack(children: [
         // వెనుక మెత్తని రంగు వెలుగు
