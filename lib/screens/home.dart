@@ -8,6 +8,7 @@ import '../ui.dart';
 import 'lists.dart';
 import 'premium.dart';
 import 'search.dart';
+import 'downloads.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -339,6 +340,10 @@ class _TopBar extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.search_rounded, size: 27, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]),
             onPressed: () => Navigator.push(context, slideRoute(const SearchPage())),
+          ),
+          IconButton(
+            icon: const Icon(Icons.file_download_outlined, size: 27, color: Colors.white, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]),
+            onPressed: () => Navigator.push(context, slideRoute(const DownloadsPage())),
           ),
           ListenableBuilder(
             listenable: Store.I,
