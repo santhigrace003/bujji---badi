@@ -290,8 +290,8 @@ class Grid3 extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      mainAxisSpacing: 6,
-      crossAxisSpacing: 6,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
       childAspectRatio: 7 / 10,
       children: children,
     );

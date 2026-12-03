@@ -34,7 +34,7 @@ class SectionPage extends StatelessWidget {
           onRefresh: () => Future.delayed(const Duration(milliseconds: 600)),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(top: 16, bottom: 24),
+            padding: const EdgeInsets.only(top: 6, bottom: 24),
             children: [
               Grid3(children: [
                 for (var i = 0; i < items.length; i++)
@@ -104,7 +104,7 @@ class AudioListPage extends StatelessWidget {
       body: ListenableBuilder(
         listenable: Store.I,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.only(top: 16, bottom: 24),
+          padding: const EdgeInsets.only(top: 6, bottom: 24),
           children: [
             Grid3(children: [
               for (var i = 0; i < items.length; i++)
